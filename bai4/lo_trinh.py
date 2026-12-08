@@ -1,0 +1,111 @@
+
+"""Nghiệp vụ lộ trình giao hàng trong ngày của một tài xế Ahamove.
+
+Lộ trình là list tên các điểm dừng theo thứ tự đi.
+Điểm dừng đánh số từ 1 khi giao tiếp với tài xế.
+"""
+
+
+SAMPLE = [
+    "Kho Quận 1",
+    "Chợ Bến Thành",
+    "Nhà thờ Đức Bà",
+    "Landmark 81",
+    "Thảo Điền"
+]
+
+
+def make_route():
+    """Có sẵn. Trả về bản sao lộ trình mẫu."""
+    return SAMPLE[:]
+
+
+def check_name(name):
+    """Có sẵn. Kiểm tra tên điểm dừng."""
+    name = name.strip()
+
+    if not name or len(name) > 40:
+        raise ValueError("Tên điểm dừng phải có từ 1 đến 40 ký tự")
+
+    return name
+
+
+def insert_stop(route, pos, name):
+    """Chèn điểm dừng và đếm số phần tử phải dịch sang phải."""
+
+    n = len(route)
+
+    if not isinstance(pos, int) or isinstance(pos, bool) or pos < 1 or pos > n + 1:
+        raise ValueError(f"Vị trí phải từ 1 đến {n + 1}")
+
+    name = check_name(name)
+
+    route.append(None)
+
+    moves = 0
+
+    for i in range(n, pos - 1, -1):
+        route[i] = route[i - 1]
+        moves += 1
+
+    route[pos - 1] = name
+
+    return moves
+
+
+def remove_stop(route, pos):
+    """Xóa điểm dừng và đếm số phần tử phải dịch sang trái."""
+
+    n = len(route)
+
+    if n == 0 or not isinstance(pos, int) or isinstance(pos, bool) or pos < 1 or pos > n:
+        raise ValueError(f"Vị trí phải từ 1 đến {n}")
+
+    removed_name = route[pos - 1]
+    moves = 0
+
+    for i in range(pos - 1, n - 1):
+        route[i] = route[i + 1]
+        moves += 1
+
+    route.pop()
+
+    return removed_name, moves
+
+
+def reverse_range(route, i, j):
+    """Đảo ngược một đoạn tại chỗ bằng hai chỉ số."""
+
+    swaps = 0
+
+    while i < j:
+        route[i], route[j] = route[j], route[i]
+
+        swaps += 1
+        i += 1
+        j -= 1
+
+    return swaps
+
+
+def reverse_route(route):
+    """Đảo ngược toàn bộ lộ trình tại chỗ."""
+
+    return reverse_range(route, 0, len(route) - 1)
+
+
+def rotate_route(route, k):
+    """Xoay lộ trình bằng ba lần đảo đoạn tại chỗ."""
+
+    n = len(route)
+
+    if not isinstance(k, int) or isinstance(k, bool) or k < 1 or k > n:
+        raise ValueError(f"Vị trí phải từ 1 đến {n}")
+
+    swaps = 0
+
+    swaps += reverse_range(route, 0, k - 2)
+    swaps += reverse_range(route, k - 1, n - 1)
+    swaps += reverse_range(route, 0, n - 1)
+
+    return swaps
